@@ -1,0 +1,11 @@
+# Physical-Engineering's Last Exam (PLE) Submission Manifest
+# Compatible with google-research/ple Harbor evaluator (https://github.com/google-research/ple)
+name: tll-ple-pareto
+model_api: google-cloud/gemini-4-neon
+install: cd {src} && npm install --omit=dev --no-audit --no-fund
+serve: node {src}/serve.mjs
+env:
+  BUDGET_SOFT_USD: "6.50"
+  BUDGET_HARD_USD: "9.50"
+  MAX_VERIFY_REPAIRS: "2"
+  WRAP_UP_SEC: "300"

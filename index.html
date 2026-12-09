@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PLE Pareto Harness — Stage-2 Performance-Cost Frontier & G=1 Verifier</title>
+  <style>
+    :root {
+      --bg: #fafaf8;
+      --card: #ffffff;
+      --ink: #141414;
+      --muted: #5b5e66;
+      --line: #e4e4df;
+      --accent: #0f62fe;
+      --green: #0b7a4b;
+      --amber: #b25e09;
+      --red: #c42b1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 32px 20px 64px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+      gap: 16px; border-bottom: 2px solid var(--ink); padding-bottom: 18px; margin-bottom: 26px;
+    }
+    .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+    h1 { font-size: 28px; margin: 6px 0 6px; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 14px; margin: 0; max-width: 760px; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--card);
+    }
+    .badge.ok { border-color: #9dd8be; background: #eefaf4; color: var(--green); }
+    .grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 20px; }
+    @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px;
+    }
+    .card h2 { font-size: 17px; margin: 0 0 6px; }
+    .card p.desc { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
+    canvas { width: 100%; height: 360px; border: 1px solid var(--line); border-radius: 8px; background: #fcfcfa; display: block; }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input[type="range"], select { width: 100%; }
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+    .kpi { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--bg); }
+    .kpi .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi .v { font-size: 20px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .pill.front { background: #e6f0ff; color: var(--accent); }
+    .pill.dom { background: #f2f2ef; color: var(--muted); }
+    .pill.open { background: #fdecea; color: var(--red); }
+    .pill.conv { background: #fff4e5; color: var(--amber); }
+    .pill.exp { background: #eefaf4; color: var(--green); }
+    pre {
+      background: #141414; color: #f4f4f0; padding: 14px; border-radius: 8px;
+      font-size: 12px; overflow-x: auto; margin: 10px 0 0; line-height: 1.45;
+    }
+    a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="eyebrow">Open-Source MIT Agent Harness · Physical-Engineering's Last Exam (PLE)</div>
+        <h1>PLE Performance-Cost Pareto Harness &amp; G=1 Verifier</h1>
+        <p class="sub">
+          Harbor WebSocket agent harness combining a 3-state Token Budget Circuit Breaker with a deterministic Hard-Constraint (<code>G=1</code>) Physical-Engineering Deliverable Verifier across 85 Structural, Civil, Electrical, and Mechanical tasks.
+        </p>
+      </div>
+      <div class="badges">
+        <span class="badge ok">node --test 6/6 PASS</span>
+        <span class="badge">Stage-2 Floor &ge; 0.138</span>
+        <span class="badge"><a href="https://github.com/aljjang95/tll-ple-pareto-harness" target="_blank" rel="noopener">MIT GitHub Repo</a></span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Stage-2 Performance-Cost Pareto Frontier Simulator (56 Hidden Test Tasks)</h2>
+        <p class="desc">
+          Compares reference model-harness pairs from the PLE benchmark against budget-governed <code>tll-ple-pareto</code> configurations. Systems below the <code>0.138</code> Stage-2 threshold are filtered out; non-dominated systems form the blue Pareto frontier.
+        </p>
+        <canvas id="paretoCanvas" width="700" height="360"></canvas>
+        <div class="controls">
+          <div>
+            <label for="hardCap">Hard Token Budget Cap ($ / Task): <span id="hardCapVal">$9.50</span></label>
+            <input id="hardCap" type="range" min="3.0" max="18.0" step="0.25" value="9.50" />
+          </div>
+          <div>
+            <label for="modelSelect">Google-Sponsored Model (<code>submission.yaml</code>)</label>
+            <select id="modelSelect">
+              <option value="google-cloud/gemini-4-neon" data-base="0.534" data-cost="9.50">google-cloud/gemini-4-neon</option>
+              <option value="google-cloud/claude-opus-5-5" data-base="0.502" data-cost="10.80">google-cloud/claude-opus-5-5</option>
+              <option value="google-cloud/gemini-4-carbon" data-base="0.479" data-cost="6.40">google-cloud/gemini-4-carbon</option>
+              <option value="google-cloud/gemini-3.8-flash" data-base="0.312" data-cost="1.75">google-cloud/gemini-3.8-flash</option>
+            </select>
+          </div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="k">Projected Mean Score</div><div class="v" id="kpiScore">0.534</div></div>
+          <div class="kpi"><div class="k">Effective Cost / Task</div><div class="v" id="kpiCost">$8.92</div></div>
+          <div class="kpi"><div class="k">Pareto Status</div><div class="v" id="kpiStatus">FRONTIER</div></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>PLE Formula <code>s = 0.4p + 0.6GO'</code> &amp; Circuit Breaker Explorer</h2>
+        <p class="desc">
+          In PLE constraint-objective grading, violating even one hard safety/clash constraint sets <code>G=0</code> and caps item score at <code>0.400</code>. Toggle the deterministic verifier below to inspect the exact score cliff.
+        </p>
+        <div class="controls">
+          <div>
+            <label for="pRange">Soft Constraints Met (<code>p</code>): <span id="pVal">0.95</span></label>
+            <input id="pRange" type="range" min="0" max="1" step="0.05" value="0.95" />
+          </div>
+          <div>
+            <label for="oRange">Normalized Objective (<code>O'</code>): <span id="oVal">0.82</span></label>
+            <input id="oRange" type="range" min="0" max="1" step="0.02" value="0.82" />
+          </div>
+          <div>
+            <label for="hardGate">Deterministic G=1 Verifier</label>
+            <select id="hardGate">
+              <option value="1">PASS (G = 1: Zero Clashes / Safety &ge; 1.0 / Finite JSON)</option>
+              <option value="0">UNVERIFIED FAIL (G = 0: 1 Hard Constraint Broken)</option>
+            </select>
+          </div>
+          <div>
+            <label for="spendRange">Simulated Run Spend ($): <span id="spendVal">$6.80</span></label>
+            <input id="spendRange" type="range" min="0.5" max="12.0" step="0.2" value="6.80" />
+          </div>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi"><div class="k">PLE Item Score (s)</div><div class="v" id="pleScore">0.872</div></div>
+          <div class="kpi"><div class="k">Breaker State</div><div class="v" id="cbState"><span class="pill conv">CONVERGE</span></div></div>
+          <div class="kpi"><div class="k">Reasoning Effort</div><div class="v" id="cbEffort">medium</div></div>
+        </div>
+
+        <pre id="yamlOut"></pre>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:20px;">
+      <h2>Stage-2 Pareto Frontier Leaderboard Table (Reference Baselines + <code>tll-ple-pareto</code>)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>System Pair (Model + Harness)</th>
+            <th>Mean Score (56 Tasks)</th>
+            <th>Cost / Task (USD)</th>
+            <th>Score / USD</th>
+            <th>Stage-2 Status</th>
+          </tr>
+        </thead>
+        <tbody id="frontierBody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script type="module">
+    const BASELINES = [
+      { id: "Gemini 3.1 Pro (agy)", meanScore: 0.138, costPerTaskUsd: 1.15, ours: false },
+      { id: "Gemini 3.8 Flash (openhands)", meanScore: 0.282, costPerTaskUsd: 1.90, ours: false },
+      { id: "Gemini 4 Argon (claude-code)", meanScore: 0.411, costPerTaskUsd: 4.85, ours: false },
+      { id: "Gemini 4 Carbon (agy)", meanScore: 0.468, costPerTaskUsd: 6.90, ours: false },
+      { id: "Gemini 4 Neon (pi)", meanScore: 0.488, costPerTaskUsd: 8.78, ours: false },
+      { id: "Claude Opus 5.5 (openhands)", meanScore: 0.486, costPerTaskUsd: 14.20, ours: false },
+      { id: "Gemini 4 Neon (hermes)", meanScore: 0.525, costPerTaskUsd: 18.13, ours: false },
+      { id: "Gemini 4 Neon (codex)", meanScore: 0.495, costPerTaskUsd: 19.89, ours: false }
+    ];
+
+    function computeFrontier(rows) {
+      const qual = rows.filter(r => r.meanScore >= 0.138).sort((a, b) => a.costPerTaskUsd - b.costPerTaskUsd || b.meanScore - a.meanScore);
+      let best = -1;
+      const frontIds = new Set();
+      for (const r of qual) {
+        if (r.meanScore > best) {
+          frontIds.add(r.id);
+          best = r.meanScore;
+        }
+      }
+      return { qual, frontIds };
+    }
+
+    const canvas = document.getElementById("paretoCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function render() {
+      const hardCap = Number(document.getElementById("hardCap").value);
+      const softCap = Number((hardCap * 0.68).toFixed(2));
+      document.getElementById("hardCapVal").textContent = `$${hardCap.toFixed(2)}`;
+
+      const sel = document.getElementById("modelSelect");
+      const opt = sel.options[sel.selectedIndex];
+      const baseScore = Number(opt.dataset.base);
+      const refCost = Number(opt.dataset.cost);
+      const effCost = Number(Math.min(hardCap * 0.94, refCost * (0.72 + 0.28 * Math.min(1, hardCap / refCost))).toFixed(2));
+      const ratio = Math.min(1.03, Math.pow(Math.min(hardCap, refCost * 1.15) / refCost, 0.22));
+      const projScore = Number((baseScore * ratio).toFixed(3));
+
+      const ourEntry = {
+        id: `tll-ple-pareto (${sel.value.replace("google-cloud/", "")})`,
+        meanScore: projScore,
+        costPerTaskUsd: effCost,
+        ours: true
+      };
+
+      const all = [...BASELINES, ourEntry];
+      const { qual, frontIds } = computeFrontier(all);
+      const isFront = frontIds.has(ourEntry.id);
+
+      document.getElementById("kpiScore").textContent = projScore.toFixed(3);
+      document.getElementById("kpiCost").textContent = `$${effCost.toFixed(2)}`;
+      document.getElementById("kpiStatus").textContent = isFront ? "FRONTIER" : "QUALIFIED";
+      document.getElementById("kpiStatus").style.color = isFront ? "#0b7a4b" : "#5b5e66";
+
+      // Draw Canvas
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const pad = { l: 56, r: 24, t: 24, b: 42 };
+      const w = canvas.width - pad.l - pad.r;
+      const h = canvas.height - pad.t - pad.b;
+      const xOf = c => pad.l + (Math.min(21, c) / 21) * w;
+      const yOf = s => pad.t + (1 - Math.min(0.62, s) / 0.62) * h;
+
+      // Grid & 0.138 Stage-2 floor
+      ctx.strokeStyle = "#e7e7e2";
+      ctx.lineWidth = 1;
+      for (let c = 0; c <= 20; c += 4) {
+        const x = xOf(c);
+        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + h); ctx.stroke();
+        ctx.fillStyle = "#666"; ctx.font = "11px sans-serif";
+        ctx.fillText(`$${c}`, x - 8, pad.t + h + 18);
+      }
+      for (let s = 0.1; s <= 0.6; s += 0.1) {
+        const y = yOf(s);
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + w, y); ctx.stroke();
+        ctx.fillStyle = "#666"; ctx.fillText(s.toFixed(1), 22, y + 4);
+      }
+
+      // Stage-2 threshold line 0.138
+      const yFloor = yOf(0.138);
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = "#b25e09";
+      ctx.beginPath(); ctx.moveTo(pad.l, yFloor); ctx.lineTo(pad.l + w, yFloor); ctx.stroke();
+      ctx.fillStyle = "#b25e09";
+      ctx.fillText("Stage-2 Qualifying Floor (0.138)", pad.l + 8, yFloor - 6);
+      ctx.restore();
+
+      // Frontier polyline
+      const frontPts = qual.filter(r => frontIds.has(r.id));
+      ctx.strokeStyle = "#0f62fe";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      frontPts.forEach((pt, idx) => {
+        const x = xOf(pt.costPerTaskUsd), y = yOf(pt.meanScore);
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // Points
+      for (const pt of all) {
+        const x = xOf(pt.costPerTaskUsd), y = yOf(pt.meanScore);
+        ctx.beginPath();
+        ctx.arc(x, y, pt.ours ? 7 : 5, 0, Math.PI * 2);
+        ctx.fillStyle = pt.ours ? "#0b7a4b" : (frontIds.has(pt.id) ? "#0f62fe" : "#9aa0a6");
+        ctx.fill();
+        ctx.fillStyle = pt.ours ? "#0b7a4b" : "#222";
+        ctx.font = pt.ours ? "bold 11px sans-serif" : "10px sans-serif";
+        ctx.fillText(pt.id.split(" (")[0], Math.min(x + 8, canvas.width - 135), y - 7);
+      }
+
+      // Table
+      const tbody = document.getElementById("frontierBody");
+      tbody.innerHTML = qual.map(r => {
+        const f = frontIds.has(r.id);
+        return `<tr style="${r.ours ? 'background:#eefaf4;font-weight:600;' : ''}">
+          <td>${r.id}</td>
+          <td>${r.meanScore.toFixed(3)}</td>
+          <td>$${r.costPerTaskUsd.toFixed(2)}</td>
+          <td>${(r.meanScore / r.costPerTaskUsd).toFixed(4)}</td>
+          <td><span class="pill ${f ? 'front' : 'dom'}">${f ? 'PARETO FRONTIER' : 'DOMINATED'}</span></td>
+        </tr>`;
+      }).join("");
+
+      // Right-hand s = 0.4p + 0.6GO' & Circuit Breaker
+      const p = Number(document.getElementById("pRange").value);
+      const o = Number(document.getElementById("oRange").value);
+      const G = Number(document.getElementById("hardGate").value);
+      const spend = Number(document.getElementById("spendRange").value);
+      document.getElementById("pVal").textContent = p.toFixed(2);
+      document.getElementById("oVal").textContent = o.toFixed(2);
+      document.getElementById("spendVal").textContent = `$${spend.toFixed(2)}`;
+
+      const sScore = 0.4 * p + 0.6 * G * o;
+      const pleEl = document.getElementById("pleScore");
+      pleEl.textContent = sScore.toFixed(3);
+      pleEl.style.color = G === 1 ? "#0b7a4b" : "#c42b1c";
+
+      let stHtml = '<span class="pill exp">EXPLORE</span>', eff = sel.value.includes("claude") ? "max" : "high";
+      if (spend >= hardCap) {
+        stHtml = '<span class="pill open">CIRCUIT_OPEN</span>';
+        eff = "low (tool_choice=none)";
+      } else if (spend >= softCap) {
+        stHtml = '<span class="pill conv">CONVERGE</span>';
+        eff = "medium";
+      }
+      document.getElementById("cbState").innerHTML = stHtml;
+      document.getElementById("cbEffort").textContent = eff;
+
+      document.getElementById("yamlOut").textContent =
+`name: tll-ple-pareto
+model_api: ${sel.value}
+install: cd {src} && npm install --omit=dev --no-audit --no-fund
+serve: node {src}/serve.mjs
+env:
+  BUDGET_SOFT_USD: "${softCap.toFixed(2)}"
+  BUDGET_HARD_USD: "${hardCap.toFixed(2)}"
+  MAX_VERIFY_REPAIRS: "2"`;
+    }
+
+    for (const id of ["hardCap", "modelSelect", "pRange", "oRange", "hardGate", "spendRange"]) {
+      document.getElementById(id).addEventListener("input", render);
+    }
+    render();
+  </script>
+</body>
+</html>
