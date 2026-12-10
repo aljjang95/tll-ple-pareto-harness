@@ -1,5 +1,15 @@
 # tll-ple-pareto-harness
 
+[![Live Interactive Demo](https://img.shields.io/badge/Live_Demo-HTTP_200-0b7a4b)](https://aljjang95.github.io/tll-ple-pareto-harness/)
+[![1080p Demo Video](https://img.shields.io/badge/1080p_Demo_Video-MP4_Direct-0f62fe)](https://media.tllhouse.com/wave11-511k-20261210/PLE_Pareto_Harness_Demo_1080p.mp4)
+[![License: MIT](https://img.shields.io/badge/License-MIT-141414)](LICENSE)
+
+![Cover Preview](https://media.tllhouse.com/wave11-511k-20261210/ple_pareto_cover_1200x800.png)
+
+- **Live Interactive Dashboard**: https://aljjang95.github.io/tll-ple-pareto-harness/
+- **1080p Narrated Walkthrough Video (MP4)**: https://media.tllhouse.com/wave11-511k-20261210/PLE_Pareto_Harness_Demo_1080p.mp4
+- **High-Key 1200x800 Cover**: https://media.tllhouse.com/wave11-511k-20261210/ple_pareto_cover_1200x800.png
+
 Open-source (`MIT License`) **Performance-Cost Pareto Frontier Agent Harness** for **[Physical-Engineering's Last Exam (PLE)](https://www.kaggle.com/competitions/physical-engineerings-last-exam)** (`google-research/ple`), combining a **3-State Token Budget Circuit Breaker** with a **Deterministic Hard-Constraint (`G=1`) Physical-Engineering Verifier Loop**.
 
 - **Interactive Pareto Benchmark Dashboard**: https://aljjang95.github.io/tll-ple-pareto-harness/
