@@ -522,5 +522,22 @@ class TestLiveEndToEndProtocol(unittest.TestCase):
             await runner.cleanup()
 
 
+
+    def test_extract_required_deliverables(self) -> None:
+        inst = (
+            "You are working in `/filesystem/final_batch4__structural_task7_roof_deck_design__blind`.\n"
+            "Write a first COMPLETE version of `output/submission.zip` within your first ~100 steps.\n"
+            "Also export `/app/output/summary_metrics.json`."
+        )
+        paths = harness.extract_required_deliverables(inst, "/app")
+        self.assertEqual(
+            paths,
+            [
+                "/filesystem/final_batch4__structural_task7_roof_deck_design__blind/output/submission.zip",
+                "/app/output/summary_metrics.json",
+            ],
+        )
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

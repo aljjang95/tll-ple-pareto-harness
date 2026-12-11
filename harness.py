@@ -1,6 +1,6 @@
 # Copyright 2026 TLL HOUSE (Gyeongryeol Yang)
 # SPDX-License-Identifier: MIT
-"""TLL-PLE-Pareto v2.0: 3-Role Streaming Physical-Engineering Harness for PLE.
+"""TLL-PLE-Pareto v2.1: 3-Role Streaming Physical-Engineering Harness for PLE.
 
 Engineered for 1st-place accuracy and Pareto cost efficiency across all 29 public dev
 tasks and 56 hidden test tasks in Google's Physical-Engineering's Last Exam (`google-research/ple`):
@@ -267,6 +267,29 @@ def verify_deliverable_texts(files_map: dict[str, str]) -> list[str]:
     return issues
 
 
+
+REQUIRED_OUTPUT_RE = re.compile(
+    r"(?:`|\b)((?:/[A-Za-z0-9_./-]+/)?output/[A-Za-z0-9_./-]+\.(?:zip|xlsx|docx|ifc|json|csv|pdf|py|md))(?:`|\b)"
+)
+WORKDIR_HINT_RE = re.compile(r"You are working in\s+`(/[^`\s]+)`")
+
+
+def extract_required_deliverables(instruction: str, workdir: str) -> list[str]:
+    """Extracts explicit required `output/...` deliverable paths from a PLE task prompt."""
+    text = instruction or ""
+    hint_match = WORKDIR_HINT_RE.search(text)
+    base_dir = (hint_match.group(1).rstrip("/") if hint_match else (workdir or "/app").rstrip("/")) or "/app"
+    found: list[str] = []
+    for raw in REQUIRED_OUTPUT_RE.findall(text):
+        cleaned = raw.strip()
+        if any(tok in cleaned for tok in ("*", "<", ">", "{", "}", "...")):
+            continue
+        full = cleaned if cleaned.startswith("/") else posixpath.normpath(posixpath.join(base_dir, cleaned))
+        if full not in found:
+            found.append(full)
+    return found
+
+
 # Embedded container-side Python auditor run via `session.exec` (`0` LLM tokens!)
 CONTAINER_AUDIT_SCRIPT = r"""
 import ast, json, os, pathlib, re, sys, zipfile
@@ -375,6 +398,17 @@ def audit_file(fp: pathlib.Path):
     except Exception as exc:
         issues.append(f"{rp}: failed integrity check ({type(exc).__name__}: {exc})")
 
+REQUIRED_PATHS = json.loads(os.environ.get("PLE_REQUIRED_PATHS", "[]"))
+for req_str in REQUIRED_PATHS:
+    req_fp = pathlib.Path(req_str)
+    if not req_fp.exists():
+        issues.append(f"MISSING_REQUIRED_DELIVERABLE: {req_str} does not exist on disk")
+    else:
+        saved_t0 = t0
+        t0 = None
+        audit_file(req_fp)
+        t0 = saved_t0
+
 for root in ROOTS:
     if not root.exists():
         continue
@@ -383,7 +417,7 @@ for root in ROOTS:
         for fn in filenames:
             audit_file(pathlib.Path(dirpath) / fn)
 
-print(json.dumps({"checked_count": len(checked), "checked": checked[:40], "issues": issues}))
+print(json.dumps({"checked_count": len(checked), "checked": checked[:40], "required": REQUIRED_PATHS, "issues": issues}))
 """
 
 
@@ -403,7 +437,7 @@ Every PLE design deliverable is graded on hard safety/code constraints and objec
 Execution Rules:
 1. Follow the Chief Planner's Deliverable Inventory, verifying against actual container files and MCP app state.
 2. Perform ALL structural, geotechnical, electrical, hydraulic, LCC, and thermo-fluid calculations via Python scripts in `bash`—never by mental arithmetic. Track units and governing load combinations explicitly.
-3. Generate authentic formats (`.ifc` STEP ISO-10303-21, `.zip`, `.xlsx` with live formulas/values and zero `#REF!`/`#DIV/0!`, `.docx`, `.pdf`, `.py`) via Python libraries installed in the container at the exact required paths.
+3. Generate authentic formats (`.ifc` STEP ISO-10303-21, `.zip`, `.xlsx` with live formulas/values and zero `#REF!`/`#DIV/0!`, `.docx`, `.pdf`, `.py`) via Python libraries installed in the container at the exact required paths. Write a COMPLETE, schema-valid v1 deliverable to disk within your FIRST 8 tool turns right after your baseline solver pass, then iterate and atomically overwrite in place only when an improved candidate satisfies 100% of hard constraints (`G = 1`).
 4. For tasks with MCP world servers (email, work-package tracker, documents, spreadsheets, CAD), execute all required MCP state transitions (e.g., sending the reply, opening/closing work packages) AND verify via read-back MCP calls.
 5. Total remaining time budget: ~{minutes} minutes. Re-open and programmatically verify every deliverable before finishing, then reply WITHOUT tool calls with a comprehensive engineering sign-off summary (deliverable paths, governing equations, key numerical results, and constraint margins)."""
 
@@ -763,7 +797,7 @@ class MCPServer(taskbridge.MCPClient):
 
 
 class ParetoEngineeringHarness:
-    """v2.0 3-Role Streaming PLE Solver with Container `G=1` Audit & Pareto Circuit Breaker."""
+    """v2.1 3-Role Streaming PLE Solver with Container `G=1` Audit & Pareto Circuit Breaker."""
 
     def __init__(self, session: taskbridge.Session) -> None:
         self.session = session
@@ -804,9 +838,12 @@ class ParetoEngineeringHarness:
         """Runs `0`-token deterministic `G=1` checks across both `written_texts` and container filesystem."""
         issues = list(verify_deliverable_texts(self.written_texts))
         checked_count = len(self.written_texts)
+        req_paths = extract_required_deliverables(self.session.instruction, self.session.workdir)
+        req_env = json.dumps(req_paths)
         try:
+            import shlex
             res = await self.session.exec(
-                f"python3 - << 'PLE_AUDIT_EOF'\n{CONTAINER_AUDIT_SCRIPT}\nPLE_AUDIT_EOF",
+                f"PLE_REQUIRED_PATHS={shlex.quote(req_env)} python3 - << 'PLE_AUDIT_EOF'\n{CONTAINER_AUDIT_SCRIPT}\nPLE_AUDIT_EOF",
                 timeout_sec=45,
             )
             if res.get("exit_code") == 0 and res.get("output"):
