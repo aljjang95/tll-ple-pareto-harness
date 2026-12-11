@@ -1,35 +1,25 @@
-# tll-ple-pareto-harness
+# tll-ple-pareto-harness (v2.0)
 
 [![Live Interactive Demo](https://img.shields.io/badge/Live_Demo-HTTP_200-0b7a4b)](https://aljjang95.github.io/tll-ple-pareto-harness/)
-[![1080p Demo Video](https://img.shields.io/badge/1080p_Demo_Video-MP4_Direct-0f62fe)](https://media.tllhouse.com/wave11-511k-20261210/PLE_Pareto_Harness_Demo_1080p.mp4)
 [![License: MIT](https://img.shields.io/badge/License-MIT-141414)](LICENSE)
 
-![Cover Preview](https://media.tllhouse.com/wave11-511k-20261210/ple_pareto_cover_1200x800.png)
+Open-source (`MIT License`) **3-Role Streaming Physical-Engineering Agent Harness** for **[Physical-Engineering's Last Exam (PLE)](https://www.kaggle.com/competitions/physical-engineerings-last-exam)** (`google-research/ple`).
 
-- **Live Interactive Dashboard**: https://aljjang95.github.io/tll-ple-pareto-harness/
-- **1080p Narrated Walkthrough Video (MP4)**: https://media.tllhouse.com/wave11-511k-20261210/PLE_Pareto_Harness_Demo_1080p.mp4
-- **High-Key 1200x800 Cover**: https://media.tllhouse.com/wave11-511k-20261210/ple_pareto_cover_1200x800.png
+## Core Architecture (v2.0)
 
-Open-source (`MIT License`) **Performance-Cost Pareto Frontier Agent Harness** for **[Physical-Engineering's Last Exam (PLE)](https://www.kaggle.com/competitions/physical-engineerings-last-exam)** (`google-research/ple`), combining a **3-State Token Budget Circuit Breaker** with a **Deterministic Hard-Constraint (`G=1`) Physical-Engineering Verifier Loop**.
+1. **3-Role Physical-Engineering Separation (`Chief Planner -> Principal Builder -> Independent Peer Verifier`)**:
+   - **Chief Planner** (`<= 5` read-only turns, `<= 10%` time budget) inventories project drawings, specifications, spreadsheets, CAD/IFC schemas, dual-path deliverables, and local MCP world servers before any file mutation.
+   - **Principal Builder** executes Python numerical solvers in `bash` and writes real binary/CAD deliverables (`.ifc`, `.zip`, `.xlsx`, `.docx`, `.pdf`, `.py`) plus MCP world state updates.
+   - **Independent Licensed Peer Verifier** (`Builder != Verifier`) starts in a fresh context window with read-only tools (`bash`, `read_file`, `mcp_find`) to recompute governing equations and audit code/rubric compliance.
+2. **Container-Wide `0`-Token Deterministic `G=1` Deliverable Gate**:
+   - In PLE constraint-objective grading (`s = 0.4p + 0.6GO'`), breaking a single hard safety, code, clash, or ampacity constraint drops `G` from `1` to `0` (capping item score at `0.40`).
+   - Before spending verifier tokens, `audit_container_deliverables()` inspects all container deliverables created or modified since `/tmp/.ple_t0`—checking `.zip` archive integrity, `.xlsx` zero formula errors (`#REF!`, `#DIV/0!`, `#VALUE!`, `#NAME?`), `.docx` OOXML body & zero placeholders, `.ifc` `ISO-10303-21` framing & finite coordinates, `.py` AST syntax, and `.json` finite numbers.
+3. **True SSE Streaming + Prompt-Cache Optimization + 3-State Token Budget Circuit Breaker**:
+   - Streams completions with `1800s` egress-aligned idle windows, automatic `StreamCut` recovery, Gemini `thought_signature` preservation, Claude `thinking_blocks` signature filtering, explicit Claude `cache_control` breakpoints, and `EXPLORE -> CONVERGE -> CIRCUIT_OPEN` Pareto cost control.
 
-- **Interactive Pareto Benchmark Dashboard**: https://aljjang95.github.io/tll-ple-pareto-harness/
-- **License**: MIT (`LICENSE`)
-
-## Why Pareto + Hard-Constraint (`G=1`) Verification Matters in PLE
-
-1. **The `G=1` Hard-Constraint Score Cliff (`s = 0.4p + 0.6GO'`)**:
-   In PLE constraint-objective grading across Structural, Civil, Electrical, and Mechanical tasks, breaking **even a single hard safety, code-compliance, or clash constraint** drops `G` from `1` to `0`, immediately capping the deliverable score at `<= 0.400` regardless of objective optimality `O'`. `verifyEngineeringDeliverables()` intercepts premature exits, checks finite numerical integrity (`NaN`/`Infinity`), JSON/script syntax, safety factors, feeder voltage drops, conservation residuals, and geometric clash counts, and triggers up to `MAX_VERIFY_REPAIRS` targeted repair turns before sending Harbor `done`.
-2. **Stage-2 Performance-Cost Pareto Frontier (`mean score >= 0.138` vs `$/task`)**:
-   On a single frontier model (e.g., `google-cloud/gemini-4-neon`), naive harnesses vary by more than `2.2x` in per-task spend (`$8.78` to `$19.89`). `TokenBudgetCircuitBreaker` tracks uncached input, cached prefix reads, and output token spend in real time, downshifting reasoning effort in the `CONVERGE` zone (`BUDGET_SOFT_USD`) and cleanly preserving container deliverables via `tool_choice: "none"` at `CIRCUIT_OPEN` (`BUDGET_HARD_USD`) with zero `HTTP 400` or `6h` timeout penalties.
-
-## Quick Verification
+## Verification
 
 ```bash
-node --test test/pareto-harness.test.mjs
+python3 -W error tests/test_ple_v2_suite.py
+uv run python -m kit validate .
 ```
-
-## Harbor Submission Structure (`google-research/ple` Compatible)
-
-- `submission.yaml`: Declares `model_api: google-cloud/gemini-4-neon`, `serve: node {src}/serve.mjs`, and non-secret budget thresholds.
-- `serve.mjs`: Speaks the PLE Harbor WebSocket protocol (`task` -> `exec` / `read_file` / `write_file` / `usage` / `log` -> `done`) with parallel `read_file` batching (up to 8 concurrent requests) and NUL/surrogate frame sanitization.
-- `src/pareto-core.mjs`: Zero-dependency ESM core (`TokenBudgetCircuitBreaker`, `computePleItemScore`, `verifyEngineeringDeliverables`, `computeParetoFrontier`, `sanitizeHarborString`).

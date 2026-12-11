@@ -1,13 +1,14 @@
-# Physical-Engineering's Last Exam (PLE) Official Submission Manifest
-# Verified against google-research/ple `python -m kit validate`
+# Physical-Engineering's Last Exam (PLE) Official Submission Manifest (v2.0)
+# Validated via google-research/ple `uv run python -m kit validate` & `kit check`
 name: tll-ple-pareto
-model_api: google-cloud/gemini-4-neon
+model_api: google-cloud/claude-opus-5-5
 install: >-
   uv venv --python 3.12 /opt/harness/venv
   && uv pip install --python /opt/harness/venv/bin/python -r {src}/requirements.txt
 serve: /opt/harness/venv/bin/python {src}/serve.py
 env:
-  BUDGET_SOFT_USD: "6.50"
-  BUDGET_HARD_USD: "9.50"
+  BUDGET_SOFT_USD: "12.00"
+  BUDGET_HARD_USD: "18.00"
   MAX_VERIFY_REPAIRS: "2"
-  COMPACT_AT_TOKENS: "140000"
+  COMPACT_AT_TOKENS: "150000"
+  PLAN_MAX_TURNS: "5"

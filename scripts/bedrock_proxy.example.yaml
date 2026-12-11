@@ -1,0 +1,21 @@
+# Local PLE Model Proxy Config routing claude-opus-5-5 & judge to AWS Bedrock ($10,100 TLL Credits, $0 cash)
+# Used ONLY outside the submission repo in ~/ple-workspace/bedrock_proxy.yaml during `eval/run.py`.
+model_list:
+  - model_name: claude-opus-5-5
+    litellm_params:
+      model: bedrock/global.anthropic.claude-opus-5-5-v1:0
+      aws_region_name: ap-northeast-2
+      drop_params: true
+  - model_name: claude-opus-5-5-judge
+    litellm_params:
+      model: bedrock/global.anthropic.claude-opus-5-5-v1:0
+      aws_region_name: ap-northeast-2
+      drop_params: true
+
+litellm_settings:
+  drop_params: true
+  num_retries: 3
+  request_timeout: 1800
+
+general_settings:
+  master_key: os.environ/MODEL_PROXY_KEY
