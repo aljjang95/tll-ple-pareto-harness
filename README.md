@@ -23,3 +23,21 @@ Open-source (`MIT License`) **3-Role Streaming Physical-Engineering Agent Harnes
 python3 -W error tests/test_ple_v2_suite.py
 uv run python -m kit validate .
 ```
+
+## v2.1 Required-Deliverable Extraction & Zero-Token G=1 Invariant Gate
+
+Physical-engineering benchmark tasks frequently mandate exact multi-file output trees (e.g., `output/submission.zip`, `calc_sheet.xlsx`, `model.ifc`, and `report.docx`). In v2.1:
+
+1. **Prompt Deliverable Contract Extraction (`extract_required_deliverables`)**:
+   - Deterministic regex & path-token parser scans the engineering problem specification at turn 0 to lock every required relative output path before planning starts.
+   - Enforces a first-pass complete deliverable checkpoint within the Principal Builder's initial 8 turns so iterative refinement never risks timeout truncation without a valid artifact on disk.
+2. **Hard `MISSING_REQUIRED_DELIVERABLE` Blocker**:
+   - `audit_container_deliverables()` cross-checks disk state against the extracted contract and blocks completion if any required deliverable is missing, zero-byte, contains spreadsheet formula errors (`#REF!`, `#DIV/0!`, `#VALUE!`, `#NAME?`), invalid IFC `ISO-10303-21` headers, or non-finite JSON numerics.
+
+| Subsystem | Role Window | Key Reliability Mechanism |
+| :--- | :--- | :--- |
+| `Chief Planner` | `<= 5` read-only turns | Maps CAD/IFC inputs, governing codes, MCP world tools, and deliverable paths |
+| `Principal Builder` | Iterative solver execution | SymPy/NumPy/SciPy numerical verification + binary OOXML/IFC/ZIP synthesis |
+| `Container G=1 Gate` | `0` LLM tokens | Deterministic format, formula-error, AST syntax, and required-path audit |
+| `Independent Verifier` | Fresh read-only context | Independent governing-equation check (`Builder != Verifier`) |
+| `Pareto Budget Governor` | Continuous SSE stream | `EXPLORE -> CONVERGE -> CIRCUIT_OPEN` cost & latency frontier control |
