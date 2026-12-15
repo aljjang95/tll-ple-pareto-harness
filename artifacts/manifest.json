@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+  "created": "2026-12-15T05:33:18Z",
+  "harness": {
+    "name": "tll-ple-pareto",
+    "model_api": "google-cloud/claude-opus-5-5",
+    "tree": "63f875dda4abbbc239e2d97926156d01acc81145831884e6dd1f83734dc67d99",
+    "files": {
+      ".gitattributes": "100644 2ed526fb2a22887af58af6d7fb39f394f7a8afb2",
+      ".gitignore": "100644 ab028ec9ca1b34db8cff2128d00d82eda9aaa34c",
+      "LICENSE": "100644 214e18ba54ff1cfc4023d6ee3e8a2d9f76b11809",
+      "README.md": "100644 97c0eeb0bc7fbaec1bcfaaceebbf691ea29473ee",
+      "docs/figures/fig1_architecture_diagram.png": "100644 4b6d8e1e4db5b2b83a0a6e7a1bafa22400b368bb",
+      "docs/figures/fig2_pareto_cost_vs_score.png": "100644 434a9fa7ab7900012df87e0e6771346b6df5ead8",
+      "docs/figures/fig3_dev29_failure_taxonomy.png": "100644 85872d781fc9c3775220ce32460ad5366f57a3fe",
+      "docs/figures/ple_card_560x280.png": "100644 b27805412014de6cc47b0bb1433c8dc89dca0728",
+      "harness.py": "100644 57ff2dba21af29e8b0dd3997480d223113ae5e61",
+      "index.html": "100644 b477f27b1131943e7f405af1f66c60988b2bac20",
+      "requirements.txt": "100644 5ccfe193b31a137a0546d2cf94ec56ff46e6bb05",
+      "scripts/bedrock_proxy.example.yaml": "100644 6e5e8877f8b6ab696e7f7e68319cdc3fa7d032c1",
+      "scripts/wsl2_run_ple_1st_place.sh": "100755 2aa192f317f4ccc9098124165814c315c211066d",
+      "serve.py": "100755 fdc752361e8c5537d20439ee9e7216f45c4c05b3",
+      "submission.yaml": "100644 adeab7f6739c435c47dc81e119eea4a3001e686f",
+      "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40",
+      "test_and_render_ple_suite.py": "100644 6596446444bdb6be0fa973db667dfc2208cc47a0",
+      "tests/test_ple_v2_suite.py": "100644 934c9e6bc67ff722a7c4ffa1e37b881b59052a8d"
+    },
+    "commit": "2082c30b1c8e6ed5f27e32182c512da1897aded8",
+    "dirty": false
+  },
+  "tasks": {
+    "data-hall-mep-routing": {
+      "run": "v3-data-hall-mep-routing-20261215-052210",
+      "trial": "data-hall-mep-routing__SRt6cSg",
+      "ended": "harness: NonZeroAgentExitCodeError",
+      "reward": 0.0,
+      "tree": "63f875dda4abbbc239e2d97926156d01acc81145831884e6dd1f83734dc67d99",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {},
+      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "deleted": [],
+      "skipped": []
+    }
+  }
+}
