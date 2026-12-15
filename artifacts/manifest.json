@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-15T05:33:18Z",
+  "created": "2026-12-15T05:47:58Z",
   "harness": {
     "name": "tll-ple-pareto",
     "model_api": "google-cloud/claude-opus-5-5",
@@ -26,13 +26,25 @@
       "test_and_render_ple_suite.py": "100644 6596446444bdb6be0fa973db667dfc2208cc47a0",
       "tests/test_ple_v2_suite.py": "100644 934c9e6bc67ff722a7c4ffa1e37b881b59052a8d"
     },
-    "commit": "2082c30b1c8e6ed5f27e32182c512da1897aded8",
+    "commit": "c4d84eb721bd12ae9cfff87ffff0cc2853a99bd2",
     "dirty": false
   },
   "tasks": {
     "data-hall-mep-routing": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "v3-data-hall-mep-routing-20261215-052210",
       "trial": "data-hall-mep-routing__SRt6cSg",
+      "ended": "harness: NonZeroAgentExitCodeError",
+      "reward": 0.0,
+      "tree": "63f875dda4abbbc239e2d97926156d01acc81145831884e6dd1f83734dc67d99",
+      "files": {},
+      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "deleted": [],
+      "skipped": []
+    },
+    "data-hall-mep-routing-offset": {
+      "run": "v3-data-hall-mep-routing-offset-20261215-053322",
+      "trial": "data-hall-mep-routing-offset__42MyhQR",
       "ended": "harness: NonZeroAgentExitCodeError",
       "reward": 0.0,
       "tree": "63f875dda4abbbc239e2d97926156d01acc81145831884e6dd1f83734dc67d99",
