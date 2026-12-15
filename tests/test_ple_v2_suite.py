@@ -539,5 +539,20 @@ class TestLiveEndToEndProtocol(unittest.TestCase):
         )
 
 
+
+    def test_11_transitional_chatter_guard_catches_premature_notes(self) -> None:
+        self.assertTrue(harness.is_transitional_chatter("Now the DXFs and IFC."))
+        self.assertTrue(harness.is_transitional_chatter("Next, I will package output/submission.zip..."))
+        self.assertFalse(harness.is_transitional_chatter("Delivered calc_result.json with verified sf=2.10 >= 1.50 (G=1)."))
+
+    def test_12_supervisor_emergency_reserve_unlocks_cleanly(self) -> None:
+        cb = harness.TokenBudgetCircuitBreaker("claude-opus-5-5", soft_usd=1.0, hard_usd=2.0, max_turns=3)
+        cb.record(500_000, 20_000, cached_tokens=0)
+        self.assertEqual(cb.state(), "CIRCUIT_OPEN")
+        cb.unlock_supervisor_reserve(extra_usd=4.50, extra_turns=10)
+        self.assertNotEqual(cb.state(), "CIRCUIT_OPEN")
+        self.assertTrue(cb.policy(1800).allow_tools)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -1,6 +1,6 @@
 # Copyright 2026 TLL HOUSE (Gyeongryeol Yang)
 # SPDX-License-Identifier: MIT
-"""TLL-PLE-Pareto v2.1: 3-Role Streaming Physical-Engineering Harness for PLE.
+"""TLL-PLE-Pareto v3.0: APEX Universe-Lane Supervisor Harness for Google PLE ($400K).
 
 Engineered for 1st-place accuracy and Pareto cost efficiency across all 29 public dev
 tasks and 56 hidden test tasks in Google's Physical-Engineering's Last Exam (`google-research/ple`):
@@ -187,6 +187,12 @@ class TokenBudgetCircuitBreaker:
             "spent_usd": self.spent_usd,
             "cache_hit": round(self.cached_tokens / self.input_tokens, 4) if self.input_tokens else 0.0,
         }
+
+    def unlock_supervisor_reserve(self, extra_usd: float = 4.50, extra_turns: int = 12) -> None:
+        """Unlocks bounded Universe Supervisor emergency packaging/repair budget when deliverables are incomplete."""
+        self.hard_usd = max(self.hard_usd, round(self.spent_usd + extra_usd, 4))
+        self.soft_usd = max(self.soft_usd, round(self.hard_usd - max(1.0, extra_usd * 0.5), 4))
+        self.max_turns = max(self.max_turns, self.turns + extra_turns)
 
     def state(self) -> str:
         if self.spent_usd >= self.hard_usd or self.turns >= self.max_turns:
@@ -425,7 +431,7 @@ PLANNER_SYSTEM = """You are the Chief Physical-Engineering Planner auditing a ta
 
 Use ONLY read-only inspection commands (`bash` with `ls`, `find`, `head`, `python3` read-only inspection, `read_file`, or `mcp_find`). Do NOT create, modify, or delete any file or MCP record.
 
-Within at most {max_turns} tool turns, inspect the workspace and produce a concise, high-precision Engineering Execution Plan covering:
+Within at most {max_turns} tool turns, inspect the workspace and partition the problem into a structured APEX 3-Lane Engineering Contract (discarding raw file dumps so downstream lanes run unpolluted) covering:
 1. Exact Deliverable Inventory: Every required output file path, archive structure (e.g., `submission.zip` internal filenames), MCP action (email reply, work package, tracker closure, doc/sheet edit), and whether `final_message` is graded.
 2. Governing Physics, Codes & Units: Exact input data sources (drawing sheets, CSVs, geotechnical borings, feeder tables), unit conversions (SI vs. US Customary, kVA vs. kW, gage vs. abs), and hard constraints (`G = 1` in `s = 0.4*p + 0.6*G*O'`).
 3. Deterministic Verification Script Plan: How the Builder must programmatically verify 0 clashes, 0 formula errors, finite numbers, and constraint satisfaction before sign-off."""
@@ -450,6 +456,35 @@ Audit Checklist:
 3. Completeness: Confirm every comment disposition, witness-test classification, or memo section requested by the prompt is addressed.
 
 If everything passes, reply with the single word `PASS` and nothing else. Otherwise reply with a concise numbered list of concrete defects and exact numbers/paths to fix."""
+
+TRANSITIONAL_CHATTER_RE = re.compile(
+    r"^(?:now\s+(?:the|let(?:'s|\s+me)|i\s+will|we\s+will|building|generating|writing|creating)|"
+    r"next[,\s]+(?:i\s+will|let(?:'s|\s+me)|the)|"
+    r"let\s+me\s+now\b|proceeding\s+to\b)",
+    re.I,
+)
+
+SCOPED_REPAIR_SYSTEM = """You are an Isolated APEX Scoped-Repair Engineering Lane dispatched by the Universe Supervisor inside `{workdir}` (no internet access).{mcp}
+
+A prior execution lane stopped with concrete deliverable or hard-constraint (`G = 1`) defects. Your context has been cleanly isolated so you pay zero token tax from earlier exploration.
+
+Scoped Repair Rules:
+1. Inspect what already exists on disk (`ls -la`, existing solver scripts in `{workdir}` or `/tmp`) so you reuse valid intermediate computations instead of starting from scratch.
+2. Fix EVERY listed defect and ensure 100% of required deliverable paths (especially `output/submission.zip`, `.ifc`, `.xlsx`, `.docx`, `.pdf`, `.json`, and MCP state updates) exist on disk, are non-empty, contain zero `NaN`/`Infinity`/`#REF!`/`#DIV/0!`/`[TBD]` defects, and satisfy all governing engineering constraints (`G = 1`).
+3. Programmatically verify every repaired archive/file via Python in `bash`, then reply WITHOUT tool calls with the verified engineering sign-off summary."""
+
+
+def is_transitional_chatter(text: str) -> bool:
+    """Detects premature mid-task status chatter emitted without tool calls (e.g., 'Now the DXFs and IFC.')."""
+    cleaned = (text or "").strip()
+    if not cleaned:
+        return False
+    if len(cleaned) <= 180 and TRANSITIONAL_CHATTER_RE.search(cleaned):
+        return True
+    if len(cleaned) <= 90 and cleaned.endswith((":", "...")):
+        return True
+    return False
+
 
 SUMMARY_PROMPT = """The conversation is approaching the context window threshold, so earlier turns will be compacted.
 Write dense engineering working notes preserving:
@@ -833,6 +868,30 @@ class ParetoEngineeringHarness:
             await self.session.exec("touch /tmp/.ple_t0", timeout_sec=15)
         except Exception:
             pass
+
+    async def missing_required_deliverables(self) -> list[str]:
+        """0-token container check verifying whether explicit required `output/...` deliverables exist and are non-empty."""
+        req_paths = extract_required_deliverables(self.session.instruction, self.session.workdir)
+        if not req_paths:
+            return []
+        missing: list[str] = []
+        try:
+            import shlex
+            py_chk = (
+                "import json, os, sys\n"
+                "paths = json.loads(sys.argv[1])\n"
+                "miss = [p for p in paths if not (os.path.isfile(p) and os.path.getsize(p) > 0)]\n"
+                "print(json.dumps(miss))\n"
+            )
+            cmd = f"python3 -c {shlex.quote(py_chk)} {shlex.quote(json.dumps(req_paths))}"
+            res = await self.session.exec(cmd, timeout_sec=15)
+            if res.get("exit_code") == 0 and res.get("output"):
+                lines = [ln.strip() for ln in res["output"].strip().splitlines() if ln.strip().startswith("[")]
+                if lines:
+                    missing = [str(x) for x in json.loads(lines[-1])]
+        except Exception:
+            pass
+        return missing
 
     async def audit_container_deliverables(self) -> tuple[int, list[str]]:
         """Runs `0`-token deterministic `G=1` checks across both `written_texts` and container filesystem."""
@@ -1363,6 +1422,32 @@ class ParetoEngineeringHarness:
                         ),
                     })
                     continue
+                if not readonly and pol.allow_tools and nudges < 3:
+                    missing_reqs = await self.missing_required_deliverables()
+                    if missing_reqs:
+                        nudges += 1
+                        await self.session.log(f"supervisor-watchdog blocked premature exit; missing={missing_reqs}")
+                        messages.append({
+                            "role": "user",
+                            "content": (
+                                "SUPERVISOR_WATCHDOG: Do NOT stop before packaging required deliverables. "
+                                "The following required file(s) are still missing or empty on disk: "
+                                + ", ".join(missing_reqs)
+                                + ". Execute tool calls now to build and verify them before signing off."
+                            ),
+                        })
+                        continue
+                    if is_transitional_chatter(vis):
+                        nudges += 1
+                        await self.session.log(f"supervisor-watchdog blocked transitional chatter: {vis[:120]!r}")
+                        messages.append({
+                            "role": "user",
+                            "content": (
+                                "SUPERVISOR_WATCHDOG: You emitted a mid-task transitional note without tool calls. "
+                                "Execute the remaining tool calls now and verify all deliverables before signing off."
+                            ),
+                        })
+                        continue
                 if vis or nudges >= 2 or not pol.allow_tools:
                     return summary
                 nudges += 1
@@ -1406,7 +1491,7 @@ class ParetoEngineeringHarness:
 
     async def solve(self) -> str:
         print(
-            f"tll-ple-pareto v2.0: workdir={self.session.workdir} model={self.model} "
+            f"tll-ple-pareto v3.0 (APEX Universe-Lane): workdir={self.session.workdir} model={self.model} "
             f"mcp_servers={len(self.session.mcp_servers)}",
             file=sys.stderr,
         )
@@ -1452,28 +1537,56 @@ class ParetoEngineeringHarness:
         ]
         summary = await self.run_role_loop(builder_msgs, self.tools, readonly=False, record_final=True)
 
-        # Role 3: Container-Wide `0`-Token `G=1` Gate + Fresh-Context Independent Peer Verifier
+        # Role 3 (Universe Supervisor): Unconditional `0`-Token `G=1` Gate + Scoped Clean-Context Repair Lane + Peer Verifier
         det_repairs = 0
         peer_repairs = 0
-        while self.breaker.state() != "CIRCUIT_OPEN":
+        reserve_unlocked = False
+
+        async def dispatch_repair(defect_report: str) -> str:
+            nonlocal reserve_unlocked
+            if self.breaker.state() == "CIRCUIT_OPEN" and not reserve_unlocked:
+                reserve_unlocked = True
+                self.breaker.unlock_supervisor_reserve(extra_usd=4.50, extra_turns=12)
+                await self.session.log("universe-supervisor unlocked emergency packaging/repair reserve")
+            # Spawn an isolated clean-context Scoped Repair Lane when builder history exceeds 28k tokens
+            if self._estimate_tokens(builder_msgs) > 28_000:
+                await self.session.log("universe-supervisor spawning isolated clean-context Scoped Repair Lane")
+                scoped_user = (
+                    f"## Original Task Instruction\n{self.session.instruction}\n\n"
+                    + (f"## APEX Lane Contract\n{plan_text}\n\n" if plan_text else "")
+                    + f"## Prior Lane Summary\n{summary[:3000]}\n\n"
+                    + f"## Mandatory Supervisor Repair Directive\n{defect_report}"
+                )
+                scoped_msgs: list[dict[str, Any]] = [
+                    {"role": "system", "content": SCOPED_REPAIR_SYSTEM.format(workdir=self.session.workdir, mcp=mcp_note)},
+                    {"role": "user", "content": scoped_user},
+                ]
+                return await self.run_role_loop(
+                    scoped_msgs, self.tools, readonly=False, record_final=True, max_role_turns=14
+                )
+            builder_msgs.append({"role": "user", "content": defect_report})
+            return await self.run_role_loop(builder_msgs, self.tools, readonly=False, record_final=True)
+
+        while True:
             rem = self.session.time_left()
             if rem is not None and rem < MIN_VERIFY_SEC:
                 break
 
             checked_count, det_issues = await self.audit_container_deliverables()
             if det_issues and det_repairs < 2:
+                if self.breaker.state() == "CIRCUIT_OPEN" and reserve_unlocked:
+                    break
                 det_repairs += 1
                 await self.session.log(f"G=1 deterministic gate caught {len(det_issues)} defect(s)")
-                builder_msgs.append({
-                    "role": "user",
-                    "content": (
-                        "HARD_CONSTRAINT_G1_GATE_FAILED (0-token container audit):\n- "
-                        + "\n- ".join(det_issues)
-                        + "\n\nRepair every defect above and re-verify before signing off."
-                    ),
-                })
-                summary = await self.run_role_loop(builder_msgs, self.tools, readonly=False, record_final=True)
+                summary = await dispatch_repair(
+                    "HARD_CONSTRAINT_G1_GATE_FAILED (0-token container audit):\n- "
+                    + "\n- ".join(det_issues)
+                    + "\n\nRepair every defect above and re-verify before signing off."
+                )
                 continue
+
+            if self.breaker.state() == "CIRCUIT_OPEN":
+                break
 
             # Skip LLM Peer Verifier on short smoke/MCP checks where deterministic audit already passed
             if not self._is_full_engineering_task() and checked_count <= 1 and self.breaker.turns <= 4:
@@ -1505,14 +1618,10 @@ class ParetoEngineeringHarness:
             if peer_repairs >= MAX_VERIFY_REPAIRS:
                 break
             peer_repairs += 1
-            builder_msgs.append({
-                "role": "user",
-                "content": (
-                    f"Independent Licensed Peer-Review Engineer found defects:\n{verdict}\n\n"
-                    "Repair every defect so 100% of hard constraints (G=1) hold, then reply with your updated sign-off."
-                ),
-            })
-            summary = await self.run_role_loop(builder_msgs, self.tools, readonly=False, record_final=True)
+            summary = await dispatch_repair(
+                f"Independent Licensed Peer-Review Engineer found defects:\n{verdict}\n\n"
+                "Repair every defect so 100% of hard constraints (G=1) hold, then reply with your updated sign-off."
+            )
 
         return summary or self.session.final_message or "Completed physical-engineering deliverables."
 
