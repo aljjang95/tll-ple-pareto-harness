@@ -108,6 +108,20 @@ class TestParetoCoreUnit(unittest.TestCase):
         }
         self.assertEqual(harness.verify_deliverable_texts(good), [])
 
+    def test_13_compaction_strips_prefix_bound_thinking_signatures(self) -> None:
+        msgs = [
+            {"role": "system", "content": "sys"},
+            {"role": "user", "content": "solve mep"},
+            {"role": "assistant", "content": "", "thinking_blocks": [{"type": "thinking", "thinking": "t0", "signature": "sig0"}], "tool_calls": [{"id": "c1", "type": "function", "function": {"name": "bash", "arguments": "{}"}}]},
+            {"role": "tool", "tool_call_id": "c1", "content": "X" * 1500},
+            {"role": "assistant", "content": "step2", "thinking_blocks": [{"type": "thinking", "thinking": "t1", "signature": "sig1"}], "provider_specific_fields": {"thinking_blocks": [{"type": "thinking", "thinking": "t1", "signature": "sig1"}]}},
+        ]
+        removed = harness._strip_thinking_after(msgs, 3)
+        self.assertGreaterEqual(removed, 1)
+        self.assertIn("thinking_blocks", msgs[2])
+        self.assertNotIn("thinking_blocks", msgs[4])
+        self.assertNotIn("provider_specific_fields", msgs[4])
+
     def test_07_parse_arguments_rejects_nan_and_normalizes(self) -> None:
         c_bad = {"arguments": '{"x": NaN}'}
         err = harness._parse_arguments(c_bad)

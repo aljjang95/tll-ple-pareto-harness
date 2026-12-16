@@ -610,6 +610,25 @@ def _signed(block: Any) -> bool:
     return isinstance(block, dict) and bool(block.get("signature") or block.get("data"))
 
 
+def _strip_thinking_after(messages: list[dict[str, Any]], start_idx: int = 0) -> int:
+    # Drop signed thinking_blocks after a compacted message index so Claude prefix-bound signatures never 400.
+    removed = 0
+    for m in messages[max(0, start_idx):]:
+        if m.get("role") != "assistant":
+            continue
+        if m.pop("thinking_blocks", None):
+            removed += 1
+        psf = m.get("provider_specific_fields")
+        if isinstance(psf, dict) and "thinking_blocks" in psf:
+            new_psf = {k: v for k, v in psf.items() if k != "thinking_blocks"}
+            if new_psf:
+                m["provider_specific_fields"] = new_psf
+            else:
+                m.pop("provider_specific_fields", None)
+            removed += 1
+    return removed
+
+
 def _drop_unsigned_thinking(message: dict[str, Any]) -> dict[str, Any]:
     if isinstance(message.get("thinking_blocks"), list):
         kept = [b for b in message["thinking_blocks"] if _signed(b)]
@@ -1066,18 +1085,22 @@ class ParetoEngineeringHarness:
         unread_ids = {id(m) for m in self._unread_tools(messages)}
         tool_rows = [(i, m) for i, m in enumerate(messages) if m.get("role") == "tool"]
         cuts = 0
+        first_cut_idx: int | None = None
         est = max(self._estimate_tokens(messages), self.prompt_tokens if force else 0)
         target_rows = tool_rows if force else tool_rows[:-KEEP_RECENT_RESULTS]
-        for _, m in target_rows:
+        for msg_idx, m in target_rows:
             if force and self.context_window and est <= self._compact_at():
                 break
             content = str(m.get("content") or "")
             if len(content) > 600 and id(m) not in unread_ids:
                 est -= (len(content) - 400) // 4
                 m["content"] = content[:400] + "\n[... older tool output compacted to preserve context budget ...]"
+                if first_cut_idx is None:
+                    first_cut_idx = msg_idx
                 cuts += 1
         if cuts:
-            await self.session.log(f"context compaction: trimmed {cuts} read tool outputs")
+            dropped_tb = _strip_thinking_after(messages, first_cut_idx or 0)
+            await self.session.log(f"context compaction: trimmed {cuts} read tool outputs (dropped {dropped_tb} stale thinking signatures)")
             self.prompt_tokens = self._estimate_tokens(messages)
             if not force or not self.context_window or self.prompt_tokens <= self._compact_at():
                 return True
@@ -1103,6 +1126,7 @@ class ParetoEngineeringHarness:
                     + [{"role": "user", "content": "Compacted engineering working notes:\n" + notes_txt}]
                     + messages[cut:]
                 )
+                _strip_thinking_after(messages, 2)
                 self.prompt_tokens = self._estimate_tokens(messages)
                 await self.session.log(f"context compaction: summarized {cut - 2} earlier turns into working notes")
                 return True
@@ -1114,9 +1138,12 @@ class ParetoEngineeringHarness:
         unread = [m for m in self._unread_tools(messages) if len(str(m.get("content") or "")) > 2 * UNREAD_KEEP]
         if not unread:
             return False
+        unread_ids = {id(m) for m in unread}
+        first_idx = next((i for i, m in enumerate(messages) if id(m) in unread_ids), 0)
         for m in unread:
             c = str(m["content"])
             m["content"] = _clip(c, max(UNREAD_KEEP, len(c) // 2))
+        _strip_thinking_after(messages, first_idx)
         self.prompt_tokens = self._estimate_tokens(messages)
         return True
 
@@ -1151,6 +1178,11 @@ class ParetoEngineeringHarness:
         return True
 
     async def _remedy_400(self, messages: list[dict[str, Any]], error: str, requested_max: int) -> bool:
+        low_err = error.lower()
+        if "thinking" in low_err and ("signature" in low_err or "bound to a different conversation" in low_err):
+            if _strip_thinking_after(messages, 0) > 0:
+                await self.session.log("remedy_400: stripped stale prefix-bound thinking_blocks and retrying")
+                return True
         if CONTEXT_FULL.search(error):
             sent, measured = self.max_output, self._learn_context(error)
             if measured and (self._room() or 0) >= MIN_OUTPUT and self._output_limit(requested_max) < sent:
