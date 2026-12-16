@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-16T00:20:25Z",
+  "created": "2026-12-16T01:19:41Z",
   "harness": {
     "name": "tll-ple-pareto",
     "model_api": "google-cloud/claude-opus-5-5",
@@ -26,7 +26,7 @@
       "test_and_render_ple_suite.py": "100644 6596446444bdb6be0fa973db667dfc2208cc47a0",
       "tests/test_ple_v2_suite.py": "100644 934c9e6bc67ff722a7c4ffa1e37b881b59052a8d"
     },
-    "commit": "9255f508b08790e3a6b3401b25652dec3c1a4785",
+    "commit": "5ed569aca3817b236eef90656e80f19a22a0b1c8",
     "dirty": false
   },
   "tasks": {
@@ -57,14 +57,28 @@
       "skipped": []
     },
     "data-hall-mep-routing-offset": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "v3-rerun0900-data-hall-mep-routing-offset-20261216-000223",
       "trial": "data-hall-mep-routing-offset__6boWuxW",
       "ended": "harness: NonZeroAgentExitCodeError",
       "reward": 0.0,
       "tree": "63f875dda4abbbc239e2d97926156d01acc81145831884e6dd1f83734dc67d99",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {},
       "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "deleted": [],
+      "skipped": []
+    },
+    "frame-extension-method": {
+      "run": "v3-frame-extension-method-20261216-002029",
+      "trial": "frame-extension-method__jPjs7TG",
+      "ended": "ok",
+      "reward": 0.8205,
+      "tree": "63f875dda4abbbc239e2d97926156d01acc81145831884e6dd1f83734dc67d99",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/field_eng__constructability_4d__blind/output/submission.zip": "9adb34d1c34a7ec439e13b7888ad1bf9cdc10651"
+      },
+      "final_message": "57112900c9a6630490e95e67ff19890213f35390",
       "deleted": [],
       "skipped": []
     }
