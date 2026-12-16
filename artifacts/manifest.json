@@ -1,11 +1,11 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-16T01:19:41Z",
+  "created": "2026-12-16T01:31:26Z",
   "harness": {
     "name": "tll-ple-pareto",
     "model_api": "google-cloud/claude-opus-5-5",
-    "tree": "63f875dda4abbbc239e2d97926156d01acc81145831884e6dd1f83734dc67d99",
+    "tree": "ae12b6189421225cc228027737406abfb62a591b79a4dfa46772c54a68a54843",
     "files": {
       ".gitattributes": "100644 2ed526fb2a22887af58af6d7fb39f394f7a8afb2",
       ".gitignore": "100644 ab028ec9ca1b34db8cff2128d00d82eda9aaa34c",
@@ -15,7 +15,7 @@
       "docs/figures/fig2_pareto_cost_vs_score.png": "100644 434a9fa7ab7900012df87e0e6771346b6df5ead8",
       "docs/figures/fig3_dev29_failure_taxonomy.png": "100644 85872d781fc9c3775220ce32460ad5366f57a3fe",
       "docs/figures/ple_card_560x280.png": "100644 b27805412014de6cc47b0bb1433c8dc89dca0728",
-      "harness.py": "100644 57ff2dba21af29e8b0dd3997480d223113ae5e61",
+      "harness.py": "100644 3b3e2c1ca04658edefd122d30e2b5f8ebbfbabbd",
       "index.html": "100644 b477f27b1131943e7f405af1f66c60988b2bac20",
       "requirements.txt": "100644 5ccfe193b31a137a0546d2cf94ec56ff46e6bb05",
       "scripts/bedrock_proxy.example.yaml": "100644 6e5e8877f8b6ab696e7f7e68319cdc3fa7d032c1",
@@ -24,9 +24,9 @@
       "submission.yaml": "100644 adeab7f6739c435c47dc81e119eea4a3001e686f",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40",
       "test_and_render_ple_suite.py": "100644 6596446444bdb6be0fa973db667dfc2208cc47a0",
-      "tests/test_ple_v2_suite.py": "100644 934c9e6bc67ff722a7c4ffa1e37b881b59052a8d"
+      "tests/test_ple_v2_suite.py": "100644 bf604fc86de25009dd66bd435898fe18aead4e92"
     },
-    "commit": "5ed569aca3817b236eef90656e80f19a22a0b1c8",
+    "commit": "3b1dbd5644b16b6f7204df70ca197270bff81e64",
     "dirty": false
   },
   "tasks": {
@@ -69,16 +69,30 @@
       "skipped": []
     },
     "frame-extension-method": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "v3-frame-extension-method-20261216-002029",
       "trial": "frame-extension-method__jPjs7TG",
       "ended": "ok",
       "reward": 0.8205,
       "tree": "63f875dda4abbbc239e2d97926156d01acc81145831884e6dd1f83734dc67d99",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/field_eng__constructability_4d__blind/output/submission.zip": "9adb34d1c34a7ec439e13b7888ad1bf9cdc10651"
       },
       "final_message": "57112900c9a6630490e95e67ff19890213f35390",
+      "deleted": [],
+      "skipped": []
+    },
+    "mv-conveyance-study": {
+      "run": "v3-mv-conveyance-study-20261216-011945",
+      "trial": "mv-conveyance-study__aNgQABh",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": "ae12b6189421225cc228027737406abfb62a591b79a4dfa46772c54a68a54843",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__electrical_task12_conveyance_study__blind/output/submission.zip": "bb5260b74057d86ecbcfeca555e9011eea5d4444"
+      },
+      "final_message": "8bdbcdf0d2da9502bd85c141498ed30ec5b028a7",
       "deleted": [],
       "skipped": []
     }
